@@ -1,0 +1,9 @@
+# Build-Artefakte
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+
+# Lokale Einstellungen (wird zur Laufzeit erzeugt)
+profile.json

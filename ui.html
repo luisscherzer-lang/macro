@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro</title>
+<style>
+  :root{
+    --accent:#46e02e; --accent2:#23c70f; --accent-glow:rgba(70,224,46,.32);
+    --hyper:#b06cff; --hyper2:#8a4ff0; --hyper-glow:rgba(176,108,255,.32);
+    --text:#eaf2ea; --muted:#808e7f; --faint:#566150;
+    --panel:rgba(22,28,22,.66); --solid:#141a14;
+    --border:rgba(120,165,110,.14); --border2:rgba(120,165,110,.26);
+    --danger:#ff5d5d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
+  body{min-height:100vh;color:var(--text);padding:24px 28px 38px;
+       background:
+         radial-gradient(900px 520px at 80% -10%,rgba(70,224,46,.10),transparent 60%),
+         radial-gradient(820px 520px at 4% 112%,rgba(176,108,255,.09),transparent 56%),
+         linear-gradient(180deg,#0a0d0b,#070908);
+       background-attachment:fixed}
+  ::selection{background:var(--accent-glow)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#2a352a;border-radius:8px}
+  ::-webkit-scrollbar-thumb:hover{background:#3a4a38}
+  .app{max-width:1180px;margin:0 auto}
+
+  /* Kopfzeile */
+  header{display:flex;justify-content:space-between;align-items:center;gap:18px;
+         flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;
+        background:linear-gradient(160deg,#1d2c18,#0f150d);border:1px solid var(--border2);
+        box-shadow:0 8px 22px #0008,inset 0 0 18px rgba(70,224,46,.12)}
+  .logo svg{width:25px;height:25px}
+  .brand h1{font-size:21px;font-weight:800;letter-spacing:4px;line-height:1}
+  .brand h1 i{color:var(--accent);font-style:normal;text-shadow:0 0 16px var(--accent-glow)}
+  .brand .sub{color:var(--muted);font-size:11.5px;letter-spacing:.3px;margin-top:5px}
+  .controls{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .statuspill{display:flex;align-items:center;gap:10px;background:var(--panel);
+        border:1px solid var(--border);padding:7px 8px 7px 14px;border-radius:12px;backdrop-filter:blur(8px)}
+  #statusText{font-size:12.5px;color:var(--muted);min-width:42px}
+  .switch{position:relative;width:44px;height:24px;background:#1b211a;border:1px solid var(--border2);
+          border-radius:30px;cursor:pointer;transition:.25s}
+  .switch.on{background:linear-gradient(90deg,var(--accent2),var(--accent));border-color:transparent;
+             box-shadow:0 0 14px var(--accent-glow)}
+  .switch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+                background:#cfd8cf;transition:.25s;box-shadow:0 1px 3px #0008}
+  .switch.on .knob{left:23px;background:#fff}
+  .btn{border:none;cursor:pointer;font-weight:700;font-size:13px;letter-spacing:.3px;
+       padding:11px 18px;border-radius:11px;transition:.16s;
+       background:linear-gradient(180deg,var(--accent),var(--accent2));color:#06210a;
+       box-shadow:0 6px 18px rgba(35,199,15,.25)}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 9px 24px var(--accent-glow)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--border2);box-shadow:none}
+  .btn.ghost:hover{color:var(--text);border-color:var(--accent);background:rgba(70,224,46,.06)}
+
+  /* Werkzeugleiste: Ebenen-Tabs + Auswahl */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;
+           flex-wrap:wrap;margin-bottom:16px}
+  .tabs{display:flex;gap:5px;background:var(--panel);border:1px solid var(--border);
+        border-radius:13px;padding:5px;backdrop-filter:blur(8px)}
+  .tab{background:transparent;border:none;color:var(--muted);font-weight:700;font-size:12.5px;
+       padding:9px 18px;border-radius:9px;cursor:pointer;transition:.16s;letter-spacing:.2px}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#06210a;
+              box-shadow:0 4px 14px var(--accent-glow)}
+  .tab.active.fn{background:linear-gradient(180deg,#c489ff,var(--hyper2));color:#1d0a33;
+                 box-shadow:0 4px 14px var(--hyper-glow)}
+  .selects{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .field{display:flex;align-items:center;gap:9px}
+  .laylbl{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  select{appearance:none;-webkit-appearance:none;background-color:var(--solid);color:var(--text);
+         border:1px solid var(--border2);border-radius:10px;padding:9px 32px 9px 12px;font-size:13px;cursor:pointer;
+         background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23808e7f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+         background-repeat:no-repeat;background-position:right 11px center;transition:.15s}
+  select:hover{border-color:var(--accent)}
+  select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+
+  /* Tastatur */
+  .kbwrap{display:flex;justify-content:center;overflow-x:auto;padding:2px}
+  .keyboard{position:relative;border-radius:20px;padding:22px;backdrop-filter:blur(10px);
+            background:linear-gradient(180deg,rgba(20,26,21,.85),rgba(13,18,14,.92));
+            border:1px solid var(--border2);box-shadow:0 30px 80px #000a,inset 0 1px 0 rgba(255,255,255,.03);
+            transition:border-color .3s,box-shadow .3s}
+  .krow{display:flex;gap:6px;margin-bottom:6px;justify-content:center}
+  .krow:last-child{margin-bottom:0}
+  .key{position:relative;min-width:46px;height:46px;border-radius:9px;cursor:pointer;
+       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+       font-size:12px;font-weight:600;color:#d6e0d4;user-select:none;padding:4px;line-height:1.05;text-align:center;
+       background:linear-gradient(180deg,#222a20,#161d15);border:1px solid #2b362a;border-bottom:2px solid #0e130d;
+       box-shadow:0 2px 0 #0b0f0a,0 3px 6px #0005;transition:transform .1s,box-shadow .15s,border-color .15s}
+  .key:hover{transform:translateY(-2px);border-color:var(--accent);
+             box-shadow:0 7px 15px var(--accent-glow),0 2px 0 #0b0f0a}
+  .key:active{transform:translateY(0)}
+  .key.mapped{border-color:var(--accent);color:#fff;
+              background:linear-gradient(180deg,#244a1d,#15280f);
+              box-shadow:0 0 0 1px var(--accent) inset,0 0 16px var(--accent-glow),0 2px 0 #0b0f0a}
+  .key.mapped::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;
+                     background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .key small{display:block;font-weight:600;color:var(--accent);font-size:8.5px;letter-spacing:.2px;
+             max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .key.otherlayer::before{content:'';position:absolute;top:6px;left:6px;width:5px;height:5px;
+             border-radius:50%;background:#5d6b5a}
+  .w15{min-width:72px}.w20{min-width:98px}.w225{min-width:110px}.w275{min-width:135px}
+  .spacebar{min-width:300px}
+  .gap{min-width:24px;background:none;border:none;box-shadow:none;cursor:default}
+  .gap:hover{transform:none;box-shadow:none;border:none}
+
+  /* HyperShift-Ebene = lila */
+  .keyboard.fnmode{border-color:rgba(176,108,255,.4);box-shadow:0 30px 80px #000a,0 0 32px var(--hyper-glow)}
+  .keyboard.fnmode .key:hover{border-color:var(--hyper);box-shadow:0 7px 15px var(--hyper-glow),0 2px 0 #0b0f0a}
+  .keyboard.fnmode .key.mapped{border-color:var(--hyper);color:#fff;
+              background:linear-gradient(180deg,#3a2358,#1e1230);
+              box-shadow:0 0 0 1px var(--hyper) inset,0 0 16px var(--hyper-glow),0 2px 0 #0b0f0a}
+  .keyboard.fnmode .key.mapped::after{background:var(--hyper);box-shadow:0 0 8px var(--hyper)}
+  .keyboard.fnmode .key small{color:#cda7ff}
+
+  /* Legende */
+  .legend{margin-top:22px;display:flex;gap:10px 26px;flex-wrap:wrap;color:var(--muted);font-size:12px;
+          background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:14px 18px;backdrop-filter:blur(8px)}
+  .legend b{color:var(--text);font-weight:600}
+  .legend .dg{color:var(--accent)}.legend .do{color:#5d6b5a}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(4,6,4,.66);display:none;align-items:center;
+           justify-content:center;z-index:60;backdrop-filter:blur(5px);animation:fade .15s ease}
+  .overlay.show{display:flex}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .modal{width:470px;max-width:93vw;border-radius:18px;padding:26px;
+         background:linear-gradient(180deg,#141a13,#0f140e);border:1px solid var(--border2);
+         box-shadow:0 30px 90px #000c,0 0 0 1px rgba(70,224,46,.1);animation:pop .18s cubic-bezier(.2,.9,.3,1.2)}
+  .modal h2{font-size:16px;font-weight:700;margin-bottom:2px}
+  .modal .keyname{color:var(--accent);font-weight:800}
+  .lbl{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+  .types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  .type-opt{border:1px solid var(--border2);border-radius:12px;padding:13px 8px;cursor:pointer;
+            transition:.14s;text-align:center;background:rgba(255,255,255,.012)}
+  .type-opt:hover{border-color:var(--accent);background:rgba(70,224,46,.06)}
+  .type-opt.sel{border-color:var(--accent);background:rgba(70,224,46,.12);box-shadow:0 0 0 1px var(--accent) inset}
+  .type-opt .ico{font-size:19px;display:block;margin-bottom:6px;line-height:1}
+  .type-opt b{display:block;color:var(--text);font-size:12.5px}
+  .type-opt span{display:block;font-size:9.5px;color:var(--muted);margin-top:3px}
+  input.val{width:100%;background:#0b0f0a;border:1px solid var(--border2);color:var(--text);
+            padding:13px 14px;border-radius:11px;font-size:14px;transition:.15s}
+  input.val::placeholder{color:#4f5a4d}
+  input.val:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+  .hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .capture{margin-top:10px;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--accent);
+           cursor:pointer;border:1px dashed rgba(70,224,46,.45);padding:8px 12px;border-radius:9px;transition:.14s}
+  .capture:hover{background:rgba(70,224,46,.08)}
+  .modal-actions{display:flex;gap:10px;margin-top:24px}
+  .modal-actions .btn{flex:1;text-align:center}
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);
+         background:linear-gradient(180deg,#16240f,#0f1a0a);border:1px solid var(--accent);color:var(--accent);
+         padding:13px 24px;border-radius:12px;font-size:13px;font-weight:600;z-index:80;
+         box-shadow:0 14px 40px #000a,0 0 20px var(--accent-glow);opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#46e02e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="6" width="19" height="12" rx="2.5"/>
+            <path d="M6 9.5h.01M9.2 9.5h.01M12.4 9.5h.01M15.6 9.5h.01M18.8 9.5h.01M6.6 12.6h.01M9.8 12.6h.01M13 12.6h.01M16.2 12.6h.01M8 15.3h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MA<i>C</i>RO</h1>
+          <div class="sub">Tastatur-Belegung &middot; Tastenkombis &bull; Websites &bull; Programme</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="statuspill">
+          <span id="statusText">Aktiv</span>
+          <div class="switch on" id="masterSwitch"><div class="knob"></div></div>
+        </div>
+        <button class="btn ghost" id="resetBtn">Zur&uuml;cksetzen</button>
+        <button class="btn" id="saveBtn">Speichern</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab active" data-layer="base">Basis-Ebene</button>
+        <button class="tab" data-layer="fn">&#8679; HyperShift</button>
+      </div>
+      <div class="selects">
+        <div class="field"><span class="laylbl">Tastatur</span><select id="layoutSel"></select></div>
+        <div class="field"><span class="laylbl">HyperShift-Taste</span><select id="hsSel"></select></div>
+      </div>
+    </div>
+
+    <div class="kbwrap"><div class="keyboard" id="keyboard"></div></div>
+
+    <div class="legend">
+      <div><span class="dg">&#9679;</span> belegt in dieser Ebene &nbsp;&bull;&nbsp; <span class="do">&#9679;</span> belegt in der anderen Ebene</div>
+      <div><b>HyperShift:</b> gew&auml;hlte Taste gedr&uuml;ckt halten &rarr; zweite Ebene gilt (z.B. HyperShift + M).</div>
+      <div><b>L&auml;uft im Hintergrund.</b> Fenster zu = Belegung bleibt aktiv &middot; Steuerung &uuml;ber das Tray-Icon.</div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2>Taste belegen: <span class="keyname" id="modalKey"></span></h2>
+      <div class="lbl">AKTION</div>
+      <div class="types">
+        <div class="type-opt" data-type="hotkey"><span class="ico">&#9000;</span><b>Tastenkombi</b><span>z.B. ctrl+c</span></div>
+        <div class="type-opt" data-type="web"><span class="ico">&#127760;</span><b>Website</b><span>Link im Browser</span></div>
+        <div class="type-opt" data-type="run"><span class="ico">&#128640;</span><b>Programm</b><span>App / Datei</span></div>
+      </div>
+      <div class="lbl" id="valLbl">WERT</div>
+      <input class="val" id="valInput" placeholder="...">
+      <div class="hint" id="valHint"></div>
+      <div class="capture" id="captureBtn" style="display:none">&#9210; Taste dr&uuml;cken zum Aufnehmen</div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="clearBtn">Belegung l&ouml;schen</button>
+        <button class="btn" id="assignBtn">&Uuml;bernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// Tasten: [Anzeige, keyboard-lib-name, css-klasse].  Mehrere Layouts -> je nach Tastatur.
+const FUNC_ROW = [["Esc","esc"],["",null,"gap"],["F1","f1"],["F2","f2"],["F3","f3"],["F4","f4"],["",null,"gap"],
+   ["F5","f5"],["F6","f6"],["F7","f7"],["F8","f8"],["",null,"gap"],["F9","f9"],["F10","f10"],["F11","f11"],["F12","f12"]];
+const BOTTOM_ROW = [["Ctrl","ctrl","w15"],["Win","windows","w15"],["Alt","alt","w15"],["Leertaste","space","spacebar"],["AltGr","alt gr","w15"],["Menu","menu","w15"],["Ctrl","right ctrl","w15"]];
+
+const LAYOUTS = {
+  de: { name:"Deutsch (QWERTZ)", rows:[
+    FUNC_ROW,
+    [["^","`"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7","7"],["8","8"],["9","9"],["0","0"],["ß","-"],["´","="],["Backspace","backspace","w20"]],
+    [["Tab","tab","w15"],["Q","q"],["W","w"],["E","e"],["R","r"],["T","t"],["Z","z"],["U","u"],["I","i"],["O","o"],["P","p"],["Ü","["],["+","]"],["#","\\","w15"]],
+    [["Caps","caps lock","w20"],["A","a"],["S","s"],["D","d"],["F","f"],["G","g"],["H","h"],["J","j"],["K","k"],["L","l"],["Ö",";"],["Ä","'"],["Enter","enter","w225"]],
+    [["Shift","shift","w275"],["Y","y"],["X","x"],["C","c"],["V","v"],["B","b"],["N","n"],["M","m"],[",",","],[".","."],["-","/"],["Shift","right shift","w275"]],
+    BOTTOM_ROW,
+  ]},
+  us: { name:"English US (QWERTY)", rows:[
+    FUNC_ROW,
+    [["`","`"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7","7"],["8","8"],["9","9"],["0","0"],["-","-"],["=","="],["Backspace","backspace","w20"]],
+    [["Tab","tab","w15"],["Q","q"],["W","w"],["E","e"],["R","r"],["T","t"],["Y","y"],["U","u"],["I","i"],["O","o"],["P","p"],["[","["],["]","]"],["\\","\\","w15"]],
+    [["Caps","caps lock","w20"],["A","a"],["S","s"],["D","d"],["F","f"],["G","g"],["H","h"],["J","j"],["K","k"],["L","l"],[";",";"],["'","'"],["Enter","enter","w225"]],
+    [["Shift","shift","w275"],["Z","z"],["X","x"],["C","c"],["V","v"],["B","b"],["N","n"],["M","m"],[",",","],[".","."],["/","/"],["Shift","right shift","w275"]],
+    BOTTOM_ROW,
+  ]},
+  uk: { name:"English UK (QWERTY)", rows:[
+    FUNC_ROW,
+    [["`","`"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7","7"],["8","8"],["9","9"],["0","0"],["-","-"],["=","="],["Backspace","backspace","w20"]],
+    [["Tab","tab","w15"],["Q","q"],["W","w"],["E","e"],["R","r"],["T","t"],["Y","y"],["U","u"],["I","i"],["O","o"],["P","p"],["[","["],["]","]"],["#","\\","w15"]],
+    [["Caps","caps lock","w20"],["A","a"],["S","s"],["D","d"],["F","f"],["G","g"],["H","h"],["J","j"],["K","k"],["L","l"],[";",";"],["'","'"],["Enter","enter","w225"]],
+    [["Shift","shift","w275"],["Z","z"],["X","x"],["C","c"],["V","v"],["B","b"],["N","n"],["M","m"],[",",","],[".","."],["/","/"],["Shift","right shift","w275"]],
+    BOTTOM_ROW,
+  ]},
+  fr: { name:"Français (AZERTY)", rows:[
+    FUNC_ROW,
+    [["²","`"],["&","1"],["é","2"],["\"","3"],["'","4"],["(","5"],["-","6"],["è","7"],["_","8"],["ç","9"],["à","0"],[")","-"],["=","="],["Backspace","backspace","w20"]],
+    [["Tab","tab","w15"],["A","a"],["Z","z"],["E","e"],["R","r"],["T","t"],["Y","y"],["U","u"],["I","i"],["O","o"],["P","p"],["^","["],["$","]"],["*","\\","w15"]],
+    [["Caps","caps lock","w20"],["Q","q"],["S","s"],["D","d"],["F","f"],["G","g"],["H","h"],["J","j"],["K","k"],["L","l"],["M",";"],["ù","'"],["Enter","enter","w225"]],
+    [["Shift","shift","w275"],["W","w"],["X","x"],["C","c"],["V","v"],["B","b"],["N","n"],[",",","],[";","."],[":","/"],["!","\\"],["Shift","right shift","w275"]],
+    BOTTOM_ROW,
+  ]},
+};
+
+const HINTS = {
+  hotkey: 'Tastenkombi mit +, z.B.  ctrl+c  /  ctrl+shift+esc  /  alt+f4',
+  web:    'Webadresse, z.B.  youtube.com  /  https://github.com  /  google.de',
+  run:    'Programm oder Datei, z.B.  notepad  /  calc  /  C:\\\\Pfad\\\\app.exe',
+};
+
+let profile = {enabled:true, mappings:{}, mappings_fn:{}, hypershift_key:'caps lock'};
+let currentKey = null, currentType = 'hotkey', capturing = false;
+let currentLayout = 'de';
+let currentEditLayer = 'base';   // 'base' oder 'fn' (HyperShift)
+
+const HSKEYS = [
+  ['caps lock','Caps Lock'], ['right ctrl','Strg rechts'], ['right alt','Alt Gr (rechts)'],
+  ['scroll lock','Rollen / Scroll Lock'], ['menu','Menü-Taste'], ['right shift','Shift rechts'],
+];
+
+const $ = s => document.querySelector(s);
+const curMap   = () => currentEditLayer==='base' ? profile.mappings : profile.mappings_fn;
+const otherMap = () => currentEditLayer==='base' ? profile.mappings_fn : profile.mappings;
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function renderKeyboard(){
+  const kb = $('#keyboard'); kb.innerHTML = '';
+  kb.classList.toggle('fnmode', currentEditLayer==='fn');
+  const cur = curMap(), other = otherMap();
+  const rows = (LAYOUTS[currentLayout] || LAYOUTS.de).rows;
+  for(const row of rows){
+    const r = document.createElement('div'); r.className='krow';
+    for(const [label, name, cls] of row){
+      const k = document.createElement('div');
+      k.className = 'key' + (cls? ' '+cls:'');
+      if(name === null){ r.appendChild(k); continue; }
+      const m = cur[name];
+      if(m && m.type){
+        k.classList.add('mapped');
+        k.innerHTML = label + '<small>'+escapeHtml(m.value||m.type)+'</small>';
+      } else {
+        k.textContent = label;
+      }
+      if(other[name] && other[name].type) k.classList.add('otherlayer');
+      k.onclick = ()=>openModal(name, label);
+      r.appendChild(k);
+    }
+    kb.appendChild(r);
+  }
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function openModal(name, label){
+  currentKey = name;
+  const existing = curMap()[name];
+  currentType = existing? existing.type : 'hotkey';
+  const layerTxt = currentEditLayer==='fn' ? '  [HyperShift]' : '';
+  $('#modalKey').textContent = label + '  ('+name+')' + layerTxt;
+  selectType(currentType);
+  $('#valInput').value = existing? (existing.value||'') : '';
+  $('#overlay').classList.add('show');
+  setTimeout(()=>$('#valInput').focus(),50);
+}
+
+function selectType(t){
+  currentType = t;
+  document.querySelectorAll('.type-opt').forEach(o=>o.classList.toggle('sel', o.dataset.type===t));
+  $('#valHint').textContent = HINTS[t];
+  $('#captureBtn').style.display = (t==='hotkey')? 'block':'none';
+  const lbls = {hotkey:'TASTENKOMBI',web:'WEBSITE / LINK',run:'PROGRAMM / DATEI'};
+  $('#valLbl').textContent = lbls[t];
+}
+
+function closeModal(){ $('#overlay').classList.remove('show'); capturing=false; }
+
+document.querySelectorAll('.type-opt').forEach(o=>{
+  o.onclick = ()=>selectType(o.dataset.type);
+});
+
+$('#assignBtn').onclick = ()=>{
+  const val = $('#valInput').value.trim();
+  if(!val){ toast('Bitte einen Wert eingeben'); return; }
+  curMap()[currentKey] = {type: currentType, value: val};
+  renderKeyboard(); closeModal();
+};
+
+$('#clearBtn').onclick = ()=>{
+  delete curMap()[currentKey];
+  renderKeyboard(); closeModal();
+};
+
+$('#overlay').onclick = e=>{ if(e.target.id==='overlay') closeModal(); };
+
+// Taste aufnehmen
+$('#captureBtn').onclick = ()=>{
+  capturing = true;
+  $('#captureBtn').textContent = '&#9210; Dr&uuml;cke jetzt eine Taste ...';
+  $('#captureBtn').innerHTML = '&#9210; Dr&uuml;cke jetzt eine Taste ...';
+};
+window.addEventListener('keydown', e=>{
+  if(!capturing) return;
+  e.preventDefault();
+  const map = {' ':'space','Control':'ctrl','Alt':'alt','Shift':'shift',
+    'ArrowUp':'up','ArrowDown':'down','ArrowLeft':'left','ArrowRight':'right',
+    'Enter':'enter','Escape':'esc','Backspace':'backspace','Tab':'tab'};
+  let parts = [];
+  if(currentType==='hotkey'){
+    if(e.ctrlKey) parts.push('ctrl');
+    if(e.altKey) parts.push('alt');
+    if(e.shiftKey) parts.push('shift');
+  }
+  let base = map[e.key] || e.key.toLowerCase();
+  if(!['ctrl','alt','shift'].includes(base)) parts.push(base);
+  $('#valInput').value = parts.join('+');
+  capturing = false;
+  $('#captureBtn').innerHTML = '&#9655; Taste dr&uuml;cken zum Aufnehmen';
+});
+
+// Master-Schalter
+$('#masterSwitch').onclick = ()=>{
+  profile.enabled = !profile.enabled;
+  $('#masterSwitch').classList.toggle('on', profile.enabled);
+  $('#statusText').textContent = profile.enabled? 'Aktiv':'Pausiert';
+};
+
+$('#resetBtn').onclick = ()=>{
+  const lt = currentEditLayer==='fn' ? 'HyperShift-Ebene' : 'Basis-Ebene';
+  if(confirm('Alle Belegungen der '+lt+' entfernen?')){
+    if(currentEditLayer==='fn') profile.mappings_fn = {}; else profile.mappings = {};
+    renderKeyboard();
+  }
+};
+
+// Ebenen-Tabs (Basis / HyperShift)
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{
+    currentEditLayer = t.dataset.layer;
+    document.querySelectorAll('.tab').forEach(x=>{
+      const on = x.dataset.layer===currentEditLayer;
+      x.classList.toggle('active', on);
+      x.classList.toggle('fn', on && currentEditLayer==='fn');
+    });
+    renderKeyboard();
+  };
+});
+
+// HyperShift-Taste waehlen
+function fillHsSelect(){
+  const sel = $('#hsSel'); sel.innerHTML = '';
+  for(const [val, name] of HSKEYS){
+    const o = document.createElement('option');
+    o.value = val; o.textContent = name;
+    sel.appendChild(o);
+  }
+  sel.value = profile.hypershift_key || 'caps lock';
+  sel.onchange = ()=>{ profile.hypershift_key = sel.value; saveProfile(false); };
+}
+
+async function saveProfile(showToast){
+  profile.layout = currentLayout;
+  try{
+    const r = await fetch('/api/profile', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(profile)});
+    const j = await r.json();
+    if(showToast) toast(j.ok? 'Gespeichert ✓' : ('Fehler: '+(j.error||'')));
+  }catch(e){ if(showToast) toast('Speichern fehlgeschlagen'); }
+}
+
+$('#saveBtn').onclick = ()=>saveProfile(true);
+
+// Tastatur-Layout waehlen
+function fillLayoutSelect(){
+  const sel = $('#layoutSel'); sel.innerHTML = '';
+  for(const code in LAYOUTS){
+    const o = document.createElement('option');
+    o.value = code; o.textContent = LAYOUTS[code].name;
+    sel.appendChild(o);
+  }
+  sel.value = currentLayout;
+  sel.onchange = ()=>{
+    currentLayout = sel.value;
+    renderKeyboard();
+    saveProfile(false);   // Auswahl merken
+  };
+}
+
+async function init(){
+  let detected = 'de';
+  try{
+    const r = await fetch('/api/profile'); profile = await r.json();
+    profile.mappings = profile.mappings || {};
+    profile.mappings_fn = profile.mappings_fn || {};
+    profile.hypershift_key = profile.hypershift_key || 'caps lock';
+    detected = profile.detected_layout || 'de';
+  }catch(e){}
+  // gespeicherte Auswahl hat Vorrang, sonst das erkannte Layout
+  currentLayout = (profile.layout && LAYOUTS[profile.layout]) ? profile.layout
+                 : (LAYOUTS[detected] ? detected : 'de');
+  fillLayoutSelect();
+  fillHsSelect();
+  $('#masterSwitch').classList.toggle('on', profile.enabled);
+  $('#statusText').textContent = profile.enabled? 'Aktiv':'Pausiert';
+  renderKeyboard();
+}
+init();
+</script>
+</body>
+</html>
